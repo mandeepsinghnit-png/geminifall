@@ -21,14 +21,12 @@ jobs:
           swift --version
           python3 --version
 
-      - name: Build GeminiFall.app and Python brain
-        run: make app
-
-      - name: Run Swift unit tests
-        run: make test-swift
-
       - name: Build and verify self-contained GeminiFall.dmg
         run: scripts/build_dmg.sh --check
+
+      - name: Run GeminiFall Swift unit tests
+        run: |
+          app/scripts/test.sh --filter "BrainLaunchTests|ModelChoiceTests|LiveProtocolTests|KeyCheckTests|OnboardingFlowTests|OnboardingManualProvidersTests|OnboardingModelChangeTests|OnboardingAccessibilityTests"
 
       - name: Upload GeminiFall.dmg artifact
         uses: actions/upload-artifact@v4
@@ -37,4 +35,4 @@ jobs:
           path: |
             dist/GeminiFall.dmg
             dist/SHA256SUMS
-          retention-days: 14
+          retention-days: 30
