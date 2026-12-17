@@ -124,21 +124,15 @@ let expectedLabels: [OnboardingStep: [String]] = [
 }
 
 @MainActor
-@Test func theAgentPageOffersSignedInAccountsBeforeManualSetup() async {
+@Test func theAgentPageOffersGeminiModesAndKeyEntry() async {
     let state = onboardingState()
     var labels = await spoken(.agent, state).map(\.label)
-    #expect(labels.contains("Use ChatGPT") && labels.contains("Configure manually"))
-    // Folded while an account is signed in and no key is saved: no key field yet.
-    #expect(!labels.contains("OpenAI API key"))
-    // Nothing signed in: the manual setup is open, with the checked key field.
-    state.agentAccounts = [.codex: .signedOut, .claude: .missing, .antigravity: .timedOut]
-    labels = await spoken(.agent, state).map(\.label)
+    #expect(labels.contains("Gemini mode: Gemini Planner") && labels.contains("Gemini mode: Gemini Computer Use"))
+    #expect(labels.contains("Gemini API key") && labels.contains("Check and save key"))
+    #expect(labels.contains("Use 3.8 Flash (default)"))
     #expect(!labels.contains("Use ChatGPT"))
-    #expect(labels.contains("No signed-in agent found on this Mac. Set one up below."))
-    #expect(labels.contains("OpenAI API key") && labels.contains("Check and save key"))
-    // A Claude sign-in leads to an Anthropic key, never to the Claude plan.
-    state.agentAccounts = [.codex: .missing, .claude: .signedIn, .antigravity: .missing]
+    state.chooseModel("Gemini Computer Use")
     labels = await spoken(.agent, state).map(\.label)
-    #expect(labels.contains("Add Anthropic key"))
-    #expect(!labels.contains { $0.hasPrefix("Use Claude") })
+    #expect(labels.contains("Use 4 Neon (default)"))
+    #expect(labels.contains("Gemini API key") && labels.contains("Check and save key"))
 }
