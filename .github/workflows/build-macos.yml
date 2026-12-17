@@ -1,0 +1,40 @@
+name: Build GeminiFall for macOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-macos:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check Swift & Python toolchain
+        run: |
+          swift --version
+          python3 --version
+
+      - name: Build GeminiFall.app and Python brain
+        run: make app
+
+      - name: Run Swift unit tests
+        run: make test-swift
+
+      - name: Build and verify self-contained GeminiFall.dmg
+        run: scripts/build_dmg.sh --check
+
+      - name: Upload GeminiFall.dmg artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GeminiFall-macOS-arm64
+          path: |
+            dist/GeminiFall.dmg
+            dist/SHA256SUMS
+          retention-days: 14
